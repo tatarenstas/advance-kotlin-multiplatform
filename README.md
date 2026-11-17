@@ -12,6 +12,10 @@ Navigation 3 owns a KMP `NavBackStack` for the startup flow. `StartViewModel` us
 
 The sign-in MVI uses `LoginUseCase`, `AppAuthRepository`, and the Ktor `AuthApiService`. KSafe stores access and refresh tokens on each platform. Ktor's bearer plugin reloads stored tokens and, after an unauthorized response, calls the refresh endpoint, rotates the stored tokens, and retries the original request. A successful sign-in goes to the home route; a failed sign-in emits an `AuthEvent` that the screen presents in a snackbar.
 
+## Lab 7: adaptive onboarding and sign-in
+
+`isTwoPaneLayout()` reads Material 3's cross-platform `WindowSizeClass`. Compact windows keep the original single-column onboarding and sign-in flows. At the medium-width breakpoint and above, onboarding separates its swipeable illustration from the explanatory content, while sign-in separates the welcome panel from the form. The MVI actions, pager state, validation, network sign-in, and navigation remain the same in both layouts.
+
 Daymark is a task-list concept built in the existing Kotlin Multiplatform project. This lab adds a four-page swipeable introduction with a custom Compose theme, English and Ukrainian text, and persistent user preferences. The task list shown after onboarding is a UI preview; the REST-backed task workflow is for later labs. The earlier posts API exercise remains available through **Open previous API demo**.
 
 The introduction can be swiped or advanced with the button. **Skip** and **Get started** save completion through `multiplatform-settings`, so it appears only on first launch. **View introduction again** reopens it. The appearance switch also persists. Language follows the device or browser locale; English is the fallback and Ukrainian is supplied in `composeResources/values-uk`.

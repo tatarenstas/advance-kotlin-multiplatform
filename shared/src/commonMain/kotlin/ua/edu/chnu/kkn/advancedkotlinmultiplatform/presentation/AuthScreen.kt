@@ -1,7 +1,10 @@
 package ua.edu.chnu.kkn.advancedkotlinmultiplatform.presentation
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -62,77 +65,171 @@ internal fun AuthScreen(
     }
 
     Scaffold(snackbarHost = { SnackbarHost(snackbar) }) { padding ->
+        if (isTwoPaneLayout()) {
+            AuthTwoPane(
+                state = state,
+                onAction = viewModel::onAction,
+                passwordFocus = passwordFocus,
+                modifier = Modifier.padding(padding),
+            )
+        } else {
+            AuthSinglePane(
+                state = state,
+                onAction = viewModel::onAction,
+                passwordFocus = passwordFocus,
+                modifier = Modifier.padding(padding),
+            )
+        }
+    }
+}
+
+@Composable
+private fun AuthSinglePane(
+    state: AuthState,
+    onAction: (AuthAction) -> Unit,
+    passwordFocus: FocusRequester,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .systemBarsPadding()
+            .padding(horizontal = 24.dp, vertical = 32.dp)
+            .widthIn(max = 460.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        AuthHeading(centered = true)
+        Spacer(Modifier.height(34.dp))
+        AuthForm(state, onAction, passwordFocus)
+        Spacer(Modifier.height(24.dp))
+        SignInButton(state.isLoading, onClick = { onAction(AuthAction.Submit) }, Modifier.fillMaxWidth())
+    }
+}
+
+@Composable
+private fun AuthTwoPane(
+    state: AuthState,
+    onAction: (AuthAction) -> Unit,
+    passwordFocus: FocusRequester,
+    modifier: Modifier = Modifier,
+) {
+    Row(modifier = modifier.fillMaxSize().systemBarsPadding()) {
         Column(
             modifier = Modifier
+                .weight(0.46f)
                 .fillMaxSize()
-                .systemBarsPadding()
-                .padding(padding)
-                .padding(horizontal = 24.dp, vertical = 32.dp)
-                .widthIn(max = 460.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+                .background(MaterialTheme.colorScheme.primaryContainer)
+                .padding(56.dp),
             verticalArrangement = Arrangement.Center,
         ) {
-            Text(
-                text = stringResource(Res.string.auth_caption),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.secondary,
-            )
-            Spacer(Modifier.height(12.dp))
-            Text(
-                text = stringResource(Res.string.auth_title),
-                style = MaterialTheme.typography.headlineLarge,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
-            Spacer(Modifier.height(10.dp))
-            Text(
-                text = stringResource(Res.string.auth_hint),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.68f),
-            )
-            Spacer(Modifier.height(34.dp))
-            OutlinedTextField(
-                value = state.username,
-                onValueChange = { viewModel.onAction(AuthAction.UsernameChanged(it)) },
-                label = { Text(stringResource(Res.string.username_label)) },
-                singleLine = true,
-                isError = state.usernameError != null,
-                supportingText = state.usernameError?.let { { Text(it) } },
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                keyboardActions = KeyboardActions(onNext = { passwordFocus.requestFocus() }),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Spacer(Modifier.height(12.dp))
-            OutlinedTextField(
-                value = state.password,
-                onValueChange = { viewModel.onAction(AuthAction.PasswordChanged(it)) },
-                label = { Text(stringResource(Res.string.password_label)) },
-                singleLine = true,
-                isError = state.passwordError != null,
-                supportingText = state.passwordError?.let { { Text(it) } },
-                visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(
-                    imeAction = ImeAction.Done,
-                    keyboardType = KeyboardType.Password,
-                ),
-                keyboardActions = KeyboardActions(onDone = { viewModel.onAction(AuthAction.Submit) }),
-                modifier = Modifier.fillMaxWidth().focusRequester(passwordFocus),
-            )
-            Spacer(Modifier.height(24.dp))
-            Button(
-                onClick = { viewModel.onAction(AuthAction.Submit) },
-                enabled = !state.isLoading,
-                modifier = Modifier.fillMaxWidth().height(54.dp),
+            AuthHeading(centered = false, onContainer = true)
+        }
+        Box(
+            modifier = Modifier
+                .weight(0.54f)
+                .fillMaxSize(),
+            contentAlignment = Alignment.Center,
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .widthIn(max = 500.dp)
+                    .padding(56.dp),
             ) {
-                if (state.isLoading) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.height(22.dp),
-                        strokeWidth = 2.dp,
-                        color = MaterialTheme.colorScheme.onPrimary,
-                    )
-                } else {
-                    Text(stringResource(Res.string.sign_in))
-                }
+                Text(
+                    text = stringResource(Res.string.auth_caption),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.secondary,
+                )
+                Spacer(Modifier.height(14.dp))
+                AuthForm(state, onAction, passwordFocus)
+                Spacer(Modifier.height(28.dp))
+                SignInButton(state.isLoading, onClick = { onAction(AuthAction.Submit) })
             }
+        }
+    }
+}
+
+@Composable
+private fun AuthHeading(centered: Boolean, onContainer: Boolean = false) {
+    val color = if (onContainer) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onBackground
+    val alignment = if (centered) Alignment.CenterHorizontally else Alignment.Start
+    Column(horizontalAlignment = alignment) {
+        Text(
+            text = stringResource(Res.string.auth_caption),
+            style = MaterialTheme.typography.labelLarge,
+            color = if (onContainer) color.copy(alpha = 0.72f) else MaterialTheme.colorScheme.secondary,
+        )
+        Spacer(Modifier.height(12.dp))
+        Text(
+            text = stringResource(Res.string.auth_title),
+            style = MaterialTheme.typography.headlineLarge,
+            color = color,
+        )
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = stringResource(Res.string.auth_hint),
+            style = MaterialTheme.typography.bodyLarge,
+            color = color.copy(alpha = 0.68f),
+        )
+    }
+}
+
+@Composable
+private fun AuthForm(
+    state: AuthState,
+    onAction: (AuthAction) -> Unit,
+    passwordFocus: FocusRequester,
+) {
+    OutlinedTextField(
+        value = state.username,
+        onValueChange = { onAction(AuthAction.UsernameChanged(it)) },
+        label = { Text(stringResource(Res.string.username_label)) },
+        singleLine = true,
+        isError = state.usernameError != null,
+        supportingText = state.usernameError?.let { { Text(it) } },
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+        keyboardActions = KeyboardActions(onNext = { passwordFocus.requestFocus() }),
+        modifier = Modifier.fillMaxWidth(),
+    )
+    Spacer(Modifier.height(12.dp))
+    OutlinedTextField(
+        value = state.password,
+        onValueChange = { onAction(AuthAction.PasswordChanged(it)) },
+        label = { Text(stringResource(Res.string.password_label)) },
+        singleLine = true,
+        isError = state.passwordError != null,
+        supportingText = state.passwordError?.let { { Text(it) } },
+        visualTransformation = PasswordVisualTransformation(),
+        keyboardOptions = KeyboardOptions(
+            imeAction = ImeAction.Done,
+            keyboardType = KeyboardType.Password,
+        ),
+        keyboardActions = KeyboardActions(onDone = { onAction(AuthAction.Submit) }),
+        modifier = Modifier.fillMaxWidth().focusRequester(passwordFocus),
+    )
+}
+
+@Composable
+private fun SignInButton(
+    isLoading: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Button(
+        onClick = onClick,
+        enabled = !isLoading,
+        modifier = modifier.height(54.dp),
+    ) {
+        if (isLoading) {
+            CircularProgressIndicator(
+                modifier = Modifier.height(22.dp),
+                strokeWidth = 2.dp,
+                color = MaterialTheme.colorScheme.onPrimary,
+            )
+        } else {
+            Text(stringResource(Res.string.sign_in))
         }
     }
 }

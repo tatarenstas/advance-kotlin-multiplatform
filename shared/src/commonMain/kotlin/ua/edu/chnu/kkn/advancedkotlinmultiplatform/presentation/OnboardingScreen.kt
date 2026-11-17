@@ -92,6 +92,40 @@ internal fun OnboardingScreen(
         if (event == OnboardingEvent.Completed) onFinish()
     }
 
+    val onComplete = { viewModel.onAction(OnboardingAction.Complete) }
+    val onNext: () -> Unit = {
+        if (pagerState.currentPage == slides.lastIndex) {
+            onComplete()
+        } else {
+            scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
+        }
+        Unit
+    }
+
+    if (isTwoPaneLayout()) {
+        OnboardingTwoPane(
+            pagerState = pagerState,
+            isCompleting = state.isCompleting,
+            onComplete = onComplete,
+            onNext = onNext,
+        )
+    } else {
+        OnboardingSinglePane(
+            pagerState = pagerState,
+            isCompleting = state.isCompleting,
+            onComplete = onComplete,
+            onNext = onNext,
+        )
+    }
+}
+
+@Composable
+private fun OnboardingSinglePane(
+    pagerState: androidx.compose.foundation.pager.PagerState,
+    isCompleting: Boolean,
+    onComplete: () -> Unit,
+    onNext: () -> Unit,
+) {
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(
             modifier = Modifier
@@ -119,8 +153,8 @@ internal fun OnboardingScreen(
                     )
                 }
                 TextButton(
-                    onClick = { viewModel.onAction(OnboardingAction.Complete) },
-                    enabled = !state.isCompleting,
+                    onClick = onComplete,
+                    enabled = !isCompleting,
                 ) {
                     Text(stringResource(Res.string.skip))
                 }
@@ -184,14 +218,9 @@ internal fun OnboardingScreen(
                 }
             }
             Button(
-                onClick = {
-                    if (pagerState.currentPage == slides.lastIndex) {
-                        viewModel.onAction(OnboardingAction.Complete)
-                    }
-                    else scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
-                },
+                onClick = onNext,
                 modifier = Modifier.fillMaxWidth().height(56.dp),
-                enabled = !state.isCompleting,
+                enabled = !isCompleting,
                 shape = RoundedCornerShape(18.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,
@@ -209,9 +238,121 @@ internal fun OnboardingScreen(
 }
 
 @Composable
-private fun TaskArtwork(page: Int, accent: Color) {
+private fun OnboardingTwoPane(
+    pagerState: androidx.compose.foundation.pager.PagerState,
+    isCompleting: Boolean,
+    onComplete: () -> Unit,
+    onNext: () -> Unit,
+) {
+    val slide = slides[pagerState.currentPage]
+
+    Row(modifier = Modifier.fillMaxSize()) {
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.primaryContainer),
+        ) { page ->
+            Box(
+                modifier = Modifier.fillMaxSize().padding(48.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                TaskArtwork(
+                    page = page,
+                    accent = slides[page].accent,
+                    modifier = Modifier.widthIn(max = 440.dp),
+                )
+            }
+        }
+
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxSize()
+                .systemBarsPadding()
+                .padding(horizontal = 56.dp, vertical = 40.dp),
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(Res.string.app_name),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
+                TextButton(onClick = onComplete, enabled = !isCompleting) {
+                    Text(stringResource(Res.string.skip))
+                }
+            }
+            Spacer(Modifier.height(72.dp))
+            Text(
+                text = stringResource(slide.kicker),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.secondary,
+                letterSpacing = 2.sp,
+            )
+            Spacer(Modifier.height(18.dp))
+            Text(
+                text = stringResource(slide.title),
+                style = MaterialTheme.typography.displayLarge,
+                color = MaterialTheme.colorScheme.onBackground,
+            )
+            Spacer(Modifier.height(18.dp))
+            Text(
+                text = stringResource(slide.body),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.72f),
+                modifier = Modifier.widthIn(max = 440.dp),
+            )
+            Spacer(Modifier.height(48.dp))
+            PageIndicator(currentPage = pagerState.currentPage)
+            Spacer(Modifier.height(24.dp))
+            Button(
+                onClick = onNext,
+                enabled = !isCompleting,
+                modifier = Modifier.height(56.dp).widthIn(min = 200.dp),
+                shape = RoundedCornerShape(18.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                ),
+            ) {
+                Text(
+                    if (pagerState.currentPage == slides.lastIndex) stringResource(Res.string.get_started)
+                    else stringResource(Res.string.next),
+                    style = MaterialTheme.typography.labelLarge,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PageIndicator(currentPage: Int) {
+    Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+        repeat(slides.size) { index ->
+            Box(
+                Modifier
+                    .width(if (index == currentPage) 28.dp else 8.dp)
+                    .height(8.dp)
+                    .background(
+                        if (index == currentPage) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.outline.copy(alpha = 0.45f),
+                        CircleShape,
+                    )
+            )
+        }
+    }
+}
+
+@Composable
+private fun TaskArtwork(page: Int, accent: Color, modifier: Modifier = Modifier) {
     Box(
-        modifier = Modifier.fillMaxWidth().height(260.dp),
+        modifier = modifier.fillMaxWidth().height(260.dp),
         contentAlignment = Alignment.Center,
     ) {
         Box(
