@@ -7,6 +7,7 @@ import ua.edu.chnu.kkn.advancedkotlinmultiplatform.data.posts.model.responses.Po
 
 internal interface PostRepository {
     suspend fun getAllPosts(): Result<Posts>
+    suspend fun getPosts(limit: Int, skip: Int): Result<Posts>
     suspend fun addPost(post: NewPost): Result<String>
     suspend fun updatePost(post: Post): Result<String>
     suspend fun deletePost(postId: Int): Result<String>

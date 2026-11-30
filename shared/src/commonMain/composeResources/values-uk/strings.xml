@@ -38,4 +38,16 @@
     <string name="sign_in">Увійти</string>
     <string name="home_signed_in_title">Ти увійшов у застосунок.</string>
     <string name="home_signed_in_body">Твоя домашня сторінка Daymark готова.</string>
+    <string name="posts_title">Твій список для читання</string>
+    <string name="posts_subtitle">Останні дописи завантажуються сторінками</string>
+    <string name="refresh">Оновити</string>
+    <string name="retry">Повторити</string>
+    <string name="post_details">Деталі допису</string>
+    <string name="select_post">Вибери допис, щоб прочитати його тут.</string>
+    <string name="back_to_list">Назад до списку</string>
+    <string name="post_author">Автор #%1$d</string>
+    <string name="likes">%1$d вподобань</string>
+    <string name="views">%1$d переглядів</string>
+    <string name="post_tags">Теги</string>
+    <string name="posts_load_error">Не вдалося завантажити дописи</string>
 </resources>

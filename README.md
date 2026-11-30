@@ -16,6 +16,10 @@ The sign-in MVI uses `LoginUseCase`, `AppAuthRepository`, and the Ktor `AuthApiS
 
 `isTwoPaneLayout()` reads Material 3's cross-platform `WindowSizeClass`. Compact windows keep the original single-column onboarding and sign-in flows. At the medium-width breakpoint and above, onboarding separates its swipeable illustration from the explanatory content, while sign-in separates the welcome panel from the form. The MVI actions, pager state, validation, network sign-in, and navigation remain the same in both layouts.
 
+## Lab 8: paged, adaptive home feed
+
+After successful sign-in, Home loads DummyJSON posts through Paging 3. The API, repository, and `ObtainPostsPageUseCase` each expose one `limit`/`skip` page, while `PostsPagingSource` converts those pages into Paging keys and errors. `PostsViewModel` exposes a cached `Pager.flow`; the Compose UI collects it as `LazyPagingItems`, supports refresh/retry, and displays append progress or failures. Compact windows navigate from the list to a detail view; medium and expanded windows present the list and selected post side by side.
+
 Daymark is a task-list concept built in the existing Kotlin Multiplatform project. This lab adds a four-page swipeable introduction with a custom Compose theme, English and Ukrainian text, and persistent user preferences. The task list shown after onboarding is a UI preview; the REST-backed task workflow is for later labs. The earlier posts API exercise remains available through **Open previous API demo**.
 
 The introduction can be swiped or advanced with the button. **Skip** and **Get started** save completion through `multiplatform-settings`, so it appears only on first launch. **View introduction again** reopens it. The appearance switch also persists. Language follows the device or browser locale; English is the fallback and Ukrainian is supplied in `composeResources/values-uk`.

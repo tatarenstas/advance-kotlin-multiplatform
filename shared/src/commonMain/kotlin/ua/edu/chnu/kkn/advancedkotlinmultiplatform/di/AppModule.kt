@@ -40,12 +40,14 @@ import ua.edu.chnu.kkn.advancedkotlinmultiplatform.domain.posts.PostRepository
 import ua.edu.chnu.kkn.advancedkotlinmultiplatform.domain.posts.create.CreatePostUseCase
 import ua.edu.chnu.kkn.advancedkotlinmultiplatform.domain.posts.edit.EditPostUseCase
 import ua.edu.chnu.kkn.advancedkotlinmultiplatform.domain.posts.obtain.ObtainPostsUseCase
+import ua.edu.chnu.kkn.advancedkotlinmultiplatform.domain.posts.obtain.ObtainPostsPageUseCase
 import ua.edu.chnu.kkn.advancedkotlinmultiplatform.domain.posts.remove.RemovePostUseCase
 import ua.edu.chnu.kkn.advancedkotlinmultiplatform.presentation.AppViewModel
 import ua.edu.chnu.kkn.advancedkotlinmultiplatform.presentation.UserPreferences
 import ua.edu.chnu.kkn.advancedkotlinmultiplatform.presentation.AuthViewModel
 import ua.edu.chnu.kkn.advancedkotlinmultiplatform.presentation.OnboardingViewModel
 import ua.edu.chnu.kkn.advancedkotlinmultiplatform.presentation.StartViewModel
+import ua.edu.chnu.kkn.advancedkotlinmultiplatform.presentation.PostsViewModel
 
 val secureModule = module {
     includes(platformModule)
@@ -121,9 +123,11 @@ val appModule = module {
     factoryOf(::CreatePostUseCase)
     factoryOf(::EditPostUseCase)
     factoryOf(::ObtainPostsUseCase)
+    factoryOf(::ObtainPostsPageUseCase)
     factoryOf(::RemovePostUseCase)
     viewModelOf(::AppViewModel)
     viewModelOf(::OnboardingViewModel)
     viewModelOf(::AuthViewModel)
     viewModelOf(::StartViewModel)
+    viewModelOf(::PostsViewModel)
 }

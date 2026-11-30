@@ -16,6 +16,10 @@ internal class AppPostRepository(
         return postApiService.getAllPosts()
     }
 
+    override suspend fun getPosts(limit: Int, skip: Int): Result<Posts> {
+        return postApiService.getPosts(limit = limit, skip = skip)
+    }
+
     override suspend fun addPost(post: NewPost): Result<String> {
         return postApiService.addPost(post).map {
             it.toString()
