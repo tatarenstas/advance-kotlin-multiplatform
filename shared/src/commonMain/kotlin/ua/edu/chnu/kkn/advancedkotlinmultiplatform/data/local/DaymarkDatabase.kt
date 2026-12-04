@@ -1,0 +1,32 @@
+package ua.edu.chnu.kkn.advancedkotlinmultiplatform.data.local
+
+import androidx.room3.ConstructedBy
+import androidx.room3.Database
+import androidx.room3.RoomDatabase
+import androidx.room3.RoomDatabaseConstructor
+import ua.edu.chnu.kkn.advancedkotlinmultiplatform.data.local.dao.PostReactionsDao
+import ua.edu.chnu.kkn.advancedkotlinmultiplatform.data.local.dao.PostTagDao
+import ua.edu.chnu.kkn.advancedkotlinmultiplatform.data.local.dao.SavedPostDao
+import ua.edu.chnu.kkn.advancedkotlinmultiplatform.data.local.entity.PostReactionsEntity
+import ua.edu.chnu.kkn.advancedkotlinmultiplatform.data.local.entity.PostTagEntity
+import ua.edu.chnu.kkn.advancedkotlinmultiplatform.data.local.entity.SavedPostEntity
+
+internal const val DATABASE_FILE_NAME = "daymark.db"
+
+@Database(
+    entities = [SavedPostEntity::class, PostReactionsEntity::class, PostTagEntity::class],
+    version = 1,
+    exportSchema = true,
+)
+@ConstructedBy(DaymarkDatabaseConstructor::class)
+internal abstract class DaymarkDatabase : RoomDatabase() {
+    abstract fun savedPostDao(): SavedPostDao
+    abstract fun postReactionsDao(): PostReactionsDao
+    abstract fun postTagDao(): PostTagDao
+}
+
+// The Room compiler generates the `actual` implementations for every target.
+@Suppress("KotlinNoActualForExpect", "EXPECT_ACTUAL_CLASSIFIERS_ARE_IN_BETA_WARNING")
+internal expect object DaymarkDatabaseConstructor : RoomDatabaseConstructor<DaymarkDatabase> {
+    override fun initialize(): DaymarkDatabase
+}
