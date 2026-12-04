@@ -42,12 +42,17 @@ import ua.edu.chnu.kkn.advancedkotlinmultiplatform.domain.posts.edit.EditPostUse
 import ua.edu.chnu.kkn.advancedkotlinmultiplatform.domain.posts.obtain.ObtainPostsUseCase
 import ua.edu.chnu.kkn.advancedkotlinmultiplatform.domain.posts.obtain.ObtainPostsPageUseCase
 import ua.edu.chnu.kkn.advancedkotlinmultiplatform.domain.posts.remove.RemovePostUseCase
+import ua.edu.chnu.kkn.advancedkotlinmultiplatform.domain.saved.ObserveSavedPostIdsUseCase
+import ua.edu.chnu.kkn.advancedkotlinmultiplatform.domain.saved.ObserveSavedPostsUseCase
+import ua.edu.chnu.kkn.advancedkotlinmultiplatform.domain.saved.RemoveSavedPostUseCase
+import ua.edu.chnu.kkn.advancedkotlinmultiplatform.domain.saved.ToggleSavedPostUseCase
 import ua.edu.chnu.kkn.advancedkotlinmultiplatform.presentation.AppViewModel
 import ua.edu.chnu.kkn.advancedkotlinmultiplatform.presentation.UserPreferences
 import ua.edu.chnu.kkn.advancedkotlinmultiplatform.presentation.AuthViewModel
 import ua.edu.chnu.kkn.advancedkotlinmultiplatform.presentation.OnboardingViewModel
 import ua.edu.chnu.kkn.advancedkotlinmultiplatform.presentation.StartViewModel
 import ua.edu.chnu.kkn.advancedkotlinmultiplatform.presentation.PostsViewModel
+import ua.edu.chnu.kkn.advancedkotlinmultiplatform.presentation.SavedPostsViewModel
 
 val secureModule = module {
     includes(platformModule)
@@ -111,7 +116,7 @@ val networkModule = module {
     singleOf(::AppAuthRepository) { bind<AuthRepository>() }
 }
 val appModule = module {
-    includes(networkModule, platformModule)
+    includes(networkModule, platformModule, databaseModule)
     single<Settings> { Settings() }
     singleOf(::UserPreferences)
     singleOf(::SettingsOnboardingRepository) { bind<OnboardingRepository>() }
@@ -125,9 +130,14 @@ val appModule = module {
     factoryOf(::ObtainPostsUseCase)
     factoryOf(::ObtainPostsPageUseCase)
     factoryOf(::RemovePostUseCase)
+    factoryOf(::ObserveSavedPostIdsUseCase)
+    factoryOf(::ObserveSavedPostsUseCase)
+    factoryOf(::ToggleSavedPostUseCase)
+    factoryOf(::RemoveSavedPostUseCase)
     viewModelOf(::AppViewModel)
     viewModelOf(::OnboardingViewModel)
     viewModelOf(::AuthViewModel)
     viewModelOf(::StartViewModel)
     viewModelOf(::PostsViewModel)
+    viewModelOf(::SavedPostsViewModel)
 }

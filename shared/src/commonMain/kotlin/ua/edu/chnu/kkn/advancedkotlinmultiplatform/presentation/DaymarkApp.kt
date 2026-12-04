@@ -43,7 +43,7 @@ fun App() {
                 AppRoute.SignIn -> AuthScreen(
                     onAuthenticated = { navigateTo(AppRoute.Home) },
                 )
-                AppRoute.Home -> PostsHomeScreen()
+                AppRoute.Home -> HomeScreen()
             }
         }
     }

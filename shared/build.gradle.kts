@@ -1,3 +1,4 @@
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -8,13 +9,32 @@ plugins {
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.koin.compiler)
     alias(libs.plugins.kotlinx.serialization)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.room3)
 }
 
 compose.resources {
     packageOfResClass = "ua.edu.chnu.kkn.advancedkotlinmultiplatform.resources"
 }
 
+room3 {
+    schemaDirectory("$projectDir/schemas")
+}
+
 kotlin {
+    // Room's bundled SQLite driver exists for Android, JVM and iOS only, so those targets
+    // share an extra `nonWebMain` source set; the browser targets keep an in-memory fallback.
+    @OptIn(ExperimentalKotlinGradlePluginApi::class)
+    applyDefaultHierarchyTemplate {
+        common {
+            group("nonWeb") {
+                withJvm()
+                withAndroidTarget()
+                withIos()
+            }
+        }
+    }
+
     listOf(
         iosArm64(),
         iosSimulatorArm64()
@@ -83,6 +103,13 @@ kotlin {
             implementation(libs.ksafe)
             implementation(libs.kermit)
             implementation(libs.multiplatform.settings.no.arg)
+            implementation(libs.room3.runtime)
+            implementation(libs.kotlinx.coroutines.core)
+        }
+        val nonWebMain by getting {
+            dependencies {
+                implementation(libs.sqlite.bundled)
+            }
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
@@ -105,4 +132,14 @@ kotlin {
 
 dependencies {
     androidRuntimeClasspath(libs.compose.uiTooling)
+    listOf(
+        "kspAndroid",
+        "kspIosArm64",
+        "kspIosSimulatorArm64",
+        "kspJvm",
+        // The DAO/database classes live in commonMain, so the web targets also need the
+        // generated `actual object DaymarkDatabaseConstructor` to compile.
+        "kspJs",
+        "kspWasmJs",
+    ).forEach { add(it, libs.room3.compiler) }
 }

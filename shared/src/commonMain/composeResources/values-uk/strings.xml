@@ -50,4 +50,12 @@
     <string name="views">%1$d переглядів</string>
     <string name="post_tags">Теги</string>
     <string name="posts_load_error">Не вдалося завантажити дописи</string>
+    <string name="tab_feed">Стрічка</string>
+    <string name="tab_saved">Збережені</string>
+    <string name="saved_title">Збережені дописи</string>
+    <string name="saved_subtitle">Зберігаються на цьому пристрої в базі даних Room</string>
+    <string name="saved_empty">Поки нічого не збережено. Натисни закладку біля допису в стрічці, щоб він з’явився тут.</string>
+    <string name="save_post">Зберегти допис</string>
+    <string name="remove_saved_post">Видалити зі збережених</string>
+    <string name="dislikes">%1$d не сподобалось</string>
 </resources>

@@ -18,10 +18,13 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -46,6 +49,9 @@ import ua.edu.chnu.kkn.advancedkotlinmultiplatform.resources.posts_subtitle
 import ua.edu.chnu.kkn.advancedkotlinmultiplatform.resources.posts_title
 import ua.edu.chnu.kkn.advancedkotlinmultiplatform.resources.posts_load_error
 import ua.edu.chnu.kkn.advancedkotlinmultiplatform.resources.refresh
+import ua.edu.chnu.kkn.advancedkotlinmultiplatform.resources.remove_saved_post
+import ua.edu.chnu.kkn.advancedkotlinmultiplatform.resources.save_post
+import ua.edu.chnu.kkn.advancedkotlinmultiplatform.presentation.ui.AppIcons
 import ua.edu.chnu.kkn.advancedkotlinmultiplatform.resources.retry
 import ua.edu.chnu.kkn.advancedkotlinmultiplatform.resources.select_post
 import ua.edu.chnu.kkn.advancedkotlinmultiplatform.resources.views
@@ -55,6 +61,7 @@ internal fun PostsHomeScreen(
     viewModel: PostsViewModel = koinViewModel(),
 ) {
     val posts = viewModel.posts.collectAsLazyPagingItems()
+    val savedPostIds by viewModel.savedPostIds.collectAsStateWithLifecycle()
     var selectedPost by remember { mutableStateOf<Post?>(null) }
 
     if (isTwoPaneLayout()) {
@@ -65,24 +72,32 @@ internal fun PostsHomeScreen(
         ) {
             PostsListPane(
                 posts = posts,
+                savedPostIds = savedPostIds,
+                onToggleSaved = viewModel::onToggleSaved,
                 onSelect = { selectedPost = it },
                 modifier = Modifier.weight(0.46f).fillMaxSize(),
             )
             Spacer(Modifier.width(24.dp))
             PostDetailPane(
                 post = selectedPost,
+                isSaved = selectedPost?.id in savedPostIds,
+                onToggleSaved = viewModel::onToggleSaved,
                 modifier = Modifier.weight(0.54f).fillMaxSize(),
             )
         }
     } else if (selectedPost == null) {
         PostsListPane(
             posts = posts,
+            savedPostIds = savedPostIds,
+            onToggleSaved = viewModel::onToggleSaved,
             onSelect = { selectedPost = it },
             modifier = Modifier.fillMaxSize(),
         )
     } else {
         PostDetailPane(
             post = selectedPost,
+            isSaved = selectedPost?.id in savedPostIds,
+            onToggleSaved = viewModel::onToggleSaved,
             onBack = { selectedPost = null },
             modifier = Modifier.fillMaxSize(),
         )
@@ -92,6 +107,8 @@ internal fun PostsHomeScreen(
 @Composable
 private fun PostsListPane(
     posts: LazyPagingItems<Post>,
+    savedPostIds: Set<Int>,
+    onToggleSaved: (Post) -> Unit,
     onSelect: (Post) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -113,13 +130,21 @@ private fun PostsListPane(
             Text(stringResource(Res.string.refresh))
         }
         Spacer(Modifier.height(14.dp))
-        PostsList(posts = posts, onSelect = onSelect, modifier = Modifier.weight(1f))
+        PostsList(
+            posts = posts,
+            savedPostIds = savedPostIds,
+            onToggleSaved = onToggleSaved,
+            onSelect = onSelect,
+            modifier = Modifier.weight(1f),
+        )
     }
 }
 
 @Composable
 private fun PostsList(
     posts: LazyPagingItems<Post>,
+    savedPostIds: Set<Int>,
+    onToggleSaved: (Post) -> Unit,
     onSelect: (Post) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -137,7 +162,12 @@ private fun PostsList(
             key = posts.itemKey { post -> post.id },
         ) { index ->
             posts[index]?.let { post ->
-                PostListItem(post = post, onClick = { onSelect(post) })
+                PostListItem(
+                    post = post,
+                    isSaved = post.id in savedPostIds,
+                    onToggleSaved = { onToggleSaved(post) },
+                    onClick = { onSelect(post) },
+                )
                 Spacer(Modifier.height(10.dp))
             }
         }
@@ -153,20 +183,33 @@ private fun PostsList(
 }
 
 @Composable
-private fun PostListItem(post: Post, onClick: () -> Unit) {
+private fun PostListItem(
+    post: Post,
+    isSaved: Boolean,
+    onToggleSaved: () -> Unit,
+    onClick: () -> Unit,
+) {
     Card(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text("#${post.id}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
-            Spacer(Modifier.height(4.dp))
-            Text(post.title, style = MaterialTheme.typography.titleMedium)
+        Column(modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "#${post.id}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.secondary,
+                    modifier = Modifier.weight(1f),
+                )
+                SaveToggleButton(isSaved = isSaved, onClick = onToggleSaved)
+            }
+            Text(post.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(end = 12.dp))
             Spacer(Modifier.height(6.dp))
             Text(
                 post.body,
                 style = MaterialTheme.typography.bodyMedium,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(end = 12.dp),
             )
         }
     }
@@ -175,6 +218,8 @@ private fun PostListItem(post: Post, onClick: () -> Unit) {
 @Composable
 private fun PostDetailPane(
     post: Post?,
+    isSaved: Boolean,
+    onToggleSaved: (Post) -> Unit,
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
 ) {
@@ -196,7 +241,15 @@ private fun PostDetailPane(
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f),
             )
         } else {
-            Text(stringResource(Res.string.post_details), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(Res.string.post_details),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.secondary,
+                    modifier = Modifier.weight(1f),
+                )
+                SaveToggleButton(isSaved = isSaved, onClick = { onToggleSaved(post) })
+            }
             Spacer(Modifier.height(12.dp))
             Text(post.title, style = MaterialTheme.typography.headlineMedium)
             Spacer(Modifier.height(16.dp))
@@ -212,6 +265,20 @@ private fun PostDetailPane(
             Spacer(Modifier.height(6.dp))
             Text(post.tags.joinToString(separator = "  ") { "#$it" }, style = MaterialTheme.typography.bodyMedium)
         }
+    }
+}
+
+/** Filled bookmark = the post is in the database; outlined = it is not. */
+@Composable
+internal fun SaveToggleButton(isSaved: Boolean, onClick: () -> Unit) {
+    IconButton(onClick = onClick) {
+        Icon(
+            imageVector = if (isSaved) AppIcons.Bookmark else AppIcons.BookmarkBorder,
+            contentDescription = stringResource(
+                if (isSaved) Res.string.remove_saved_post else Res.string.save_post,
+            ),
+            tint = if (isSaved) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

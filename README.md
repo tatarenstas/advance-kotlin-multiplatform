@@ -1,4 +1,4 @@
-# Daymark — Kotlin Multiplatform lab 4
+# Daymark — Kotlin Multiplatform labs
 
 ## Lab 3: MVI, domain use cases, and `Result.map`
 
@@ -19,6 +19,26 @@ The sign-in MVI uses `LoginUseCase`, `AppAuthRepository`, and the Ktor `AuthApiS
 ## Lab 8: paged, adaptive home feed
 
 After successful sign-in, Home loads DummyJSON posts through Paging 3. The API, repository, and `ObtainPostsPageUseCase` each expose one `limit`/`skip` page, while `PostsPagingSource` converts those pages into Paging keys and errors. `PostsViewModel` exposes a cached `Pager.flow`; the Compose UI collects it as `LazyPagingItems`, supports refresh/retry, and displays append progress or failures. Compact windows navigate from the list to a detail view; medium and expanded windows present the list and selected post side by side.
+
+## Lab 9: saved posts with Room
+
+Home now has a bottom navigation bar with two tabs. **Feed** is the paged network list from Lab 8. **Saved** shows the result of a SQL query against a local Room 3 database. Every feed item and the detail view have a bookmark button. The first tap stores the post, the second tap deletes it. The icon is filled when the post's id is in the database and outlined when it is not. `PostsViewModel` observes the saved ids as a `Flow`, so the icons are already correct when the network list first appears.
+
+The schema follows the DummyJSON post JSON:
+
+| Table | Columns | Relation |
+| --- | --- | --- |
+| `saved_posts` | `id` (PK), `title`, `body`, `user_id`, `saved_at` | — |
+| `post_reactions` | `post_id` (PK, FK → `saved_posts.id`, cascade), `likes`, `dislikes` | 1:1 |
+| `post_tags` | `id` (PK, auto), `post_id` (FK, cascade), `name`; unique (`post_id`, `name`) | 1:N |
+
+The API's `views` field is deliberately **not** stored in schema v1. Lab 10 will add it with a migration. `saved_at` is local only. The exported schema is in `shared/schemas`.
+
+- Entities, DAOs (`SavedPostDao`, `PostReactionsDao`, `PostTagDao`), relation classes (`SavedPostWithReactions`, `SavedPostWithTags`, `SavedPostDetails`), `DaymarkDatabase`, and `expect object DaymarkDatabaseConstructor` live in `commonMain/.../data/local`.
+- `getRoomDatabase(builder)` applies `BundledSQLiteDriver()` and `Dispatchers.IO`. It lives in the `nonWebMain` source set (Android, JVM, iOS) because `sqlite-bundled` has no JS/Wasm artifacts.
+- `getDatabaseBuilder()` is implemented in `androidMain`, `jvmMain` (`~/.daymark/daymark.db`), and `iosMain` (Documents directory). Koin creates the database as a `single`, so the app has one instance.
+- `RoomSavedPostRepository`, `ToggleSavedPostUseCase`, `ObserveSavedPostIdsUseCase`, `ObserveSavedPostsUseCase`, and `RemoveSavedPostUseCase` connect the database to `PostsViewModel` and `SavedPostsViewModel`.
+- In the browser, saved posts are held in memory only (`InMemorySavedPostRepository`), so they are not kept after a reload.
 
 Daymark is a task-list concept built in the existing Kotlin Multiplatform project. This lab adds a four-page swipeable introduction with a custom Compose theme, English and Ukrainian text, and persistent user preferences. The task list shown after onboarding is a UI preview; the REST-backed task workflow is for later labs. The earlier posts API exercise remains available through **Open previous API demo**.
 
