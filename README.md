@@ -40,6 +40,29 @@ The API's `views` field is deliberately **not** stored in schema v1. Lab 10 will
 - `RoomSavedPostRepository`, `ToggleSavedPostUseCase`, `ObserveSavedPostIdsUseCase`, `ObserveSavedPostsUseCase`, and `RemoveSavedPostUseCase` connect the database to `PostsViewModel` and `SavedPostsViewModel`.
 - In the browser, saved posts are held in memory only (`InMemorySavedPostRepository`), so they are not kept after a reload.
 
+## Lab 10: Room migrations
+
+Each schema change is its own database version, and every exported schema (`shared/schemas/.../1.json`–`4.json`) is committed.
+
+| Version | Change | How |
+| --- | --- | --- |
+| 1 → 2 | `saved_posts.views INTEGER NOT NULL DEFAULT 0` (the column left out in Lab 9) | `AutoMigration(from = 1, to = 2)` and `@ColumnInfo(defaultValue = "0")` |
+| 2 → 3 | `saved_posts.user_id` renamed to `author_id` | `AutoMigration(from = 2, to = 3, spec = Migration2To3::class)` with `@RenameColumn` |
+| 3 → 4 | Tag text moves from `post_tags.name` into a new `tags(id, name UNIQUE)` table; `post_tags` keeps `id` and `post_id` and gets `tag_id` | Manual `MIGRATION_3_4`, registered with `builder.addMigrations(MIGRATION_3_4)` in `getRoomDatabase` |
+
+When the column was first renamed without a spec, KSP stopped with *"AutoMigration Failure: Please declare an interface extending 'AutoMigrationSpec', and annotate with the @RenameColumn or @DeleteColumn annotation…"*. Room cannot tell a rename from "drop `user_id`, add `author_id`" on its own.
+
+`MIGRATION_3_4` follows the usual SQLite steps. It creates `tags` and fills it with the distinct names. It creates `post_tags_new` using the SQL from `4.json`. It copies the rows with `INSERT … SELECT … JOIN tags`, turning each name into a tag id. Finally it drops the old table, renames the new one, and recreates the indices.
+
+`shared/src/jvmTest/.../DaymarkMigrationTest.kt` uses Room's `MigrationTestHelper` to check each step against the schema files:
+
+- 1 → 2: old rows get `views = 0`.
+- 2 → 3: values are kept in `author_id`.
+- 3 → 4: tags are converted, `post_tags.id` values stay the same, shared names point to one `tags` row, and deleting a post still cascades.
+- End to end: a version 1 file with a post, reactions and tags is migrated to version 4, then opened with the app's own `getRoomDatabase` and read through `RoomSavedPostRepository`.
+
+The Saved tab now also shows the view count.
+
 Daymark is a task-list concept built in the existing Kotlin Multiplatform project. This lab adds a four-page swipeable introduction with a custom Compose theme, English and Ukrainian text, and persistent user preferences. The task list shown after onboarding is a UI preview; the REST-backed task workflow is for later labs. The earlier posts API exercise remains available through **Open previous API demo**.
 
 The introduction can be swiped or advanced with the button. **Skip** and **Get started** save completion through `multiplatform-settings`, so it appears only on first launch. **View introduction again** reopens it. The appearance switch also persists. Language follows the device or browser locale; English is the fallback and Ukrainian is supplied in `composeResources/values-uk`.

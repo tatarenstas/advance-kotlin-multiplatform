@@ -19,9 +19,9 @@ internal interface PostTagDao {
     @Query("DELETE FROM post_tags WHERE id = :tagId")
     suspend fun deleteById(tagId: Long)
 
-    @Query("SELECT * FROM post_tags ORDER BY post_id, name")
+    @Query("SELECT * FROM post_tags ORDER BY post_id, id")
     fun observeAll(): Flow<List<PostTagEntity>>
 
-    @Query("SELECT * FROM post_tags WHERE post_id = :postId ORDER BY name")
+    @Query("SELECT * FROM post_tags WHERE post_id = :postId ORDER BY id")
     fun observeByPostId(postId: Int): Flow<List<PostTagEntity>>
 }

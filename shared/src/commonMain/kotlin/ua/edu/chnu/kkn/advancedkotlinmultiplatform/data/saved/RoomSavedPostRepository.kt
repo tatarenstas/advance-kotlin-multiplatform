@@ -6,7 +6,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import ua.edu.chnu.kkn.advancedkotlinmultiplatform.data.local.dao.SavedPostDao
 import ua.edu.chnu.kkn.advancedkotlinmultiplatform.data.local.entity.PostReactionsEntity
-import ua.edu.chnu.kkn.advancedkotlinmultiplatform.data.local.entity.PostTagEntity
 import ua.edu.chnu.kkn.advancedkotlinmultiplatform.data.local.entity.SavedPostEntity
 import ua.edu.chnu.kkn.advancedkotlinmultiplatform.data.local.relation.SavedPostDetails
 import ua.edu.chnu.kkn.advancedkotlinmultiplatform.data.posts.model.responses.Post
@@ -39,7 +38,7 @@ internal class RoomSavedPostRepository(
                 likes = post.reactions.likes,
                 dislikes = post.reactions.dislikes,
             ),
-            tags = post.tags.distinct().map { PostTagEntity(postId = post.id, name = it) },
+            tagNames = post.tags,
         )
     }
 
@@ -56,6 +55,6 @@ private fun SavedPostDetails.toDomain() = SavedPost(
     likes = reactions?.likes ?: 0,
     dislikes = reactions?.dislikes ?: 0,
     views = post.views,
-    tags = tags.map { it.name }.sorted(),
+    tags = tags.map { it.tag.name }.sorted(),
     savedAt = post.savedAt,
 )

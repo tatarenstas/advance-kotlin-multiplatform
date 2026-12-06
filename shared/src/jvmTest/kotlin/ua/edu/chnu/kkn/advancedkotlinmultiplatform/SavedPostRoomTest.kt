@@ -50,7 +50,7 @@ class SavedPostRoomTest {
         assertEquals(2, withReactions.reactions?.dislikes)
 
         val withTags = dao.observeSavedPostWithTagsList().first().single()
-        assertEquals(listOf("history", "love"), withTags.tags.map { it.name }.sorted())
+        assertEquals(listOf("history", "love"), withTags.tags.map { it.tag.name }.sorted())
     }
 
     @Test

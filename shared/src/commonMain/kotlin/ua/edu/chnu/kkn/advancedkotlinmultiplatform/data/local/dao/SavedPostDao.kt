@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.Flow
 import ua.edu.chnu.kkn.advancedkotlinmultiplatform.data.local.entity.PostReactionsEntity
 import ua.edu.chnu.kkn.advancedkotlinmultiplatform.data.local.entity.PostTagEntity
 import ua.edu.chnu.kkn.advancedkotlinmultiplatform.data.local.entity.SavedPostEntity
+import ua.edu.chnu.kkn.advancedkotlinmultiplatform.data.local.entity.TagEntity
 import ua.edu.chnu.kkn.advancedkotlinmultiplatform.data.local.relation.SavedPostDetails
 import ua.edu.chnu.kkn.advancedkotlinmultiplatform.data.local.relation.SavedPostWithReactions
 import ua.edu.chnu.kkn.advancedkotlinmultiplatform.data.local.relation.SavedPostWithTags
@@ -43,18 +44,29 @@ internal interface SavedPostDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertReactions(reactions: PostReactionsEntity)
 
+    /** Returns -1 when the name already exists (unique index on `tags.name`). */
     @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun insertTags(tags: List<PostTagEntity>)
+    suspend fun insertTag(tag: TagEntity): Long
 
-    /** Writes the post and its child rows atomically. */
+    @Query("SELECT id FROM tags WHERE name = :name")
+    suspend fun getTagId(name: String): Long
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertPostTags(tags: List<PostTagEntity>)
+
+    /** Writes the post, its reactions, the tag dictionary entries and the links atomically. */
     @Transaction
     suspend fun savePost(
         post: SavedPostEntity,
         reactions: PostReactionsEntity,
-        tags: List<PostTagEntity>,
+        tagNames: List<String>,
     ) {
         insert(post)
         insertReactions(reactions)
-        insertTags(tags)
+        val links = tagNames.distinct().map { name ->
+            insertTag(TagEntity(name = name))
+            PostTagEntity(postId = post.id, tagId = getTagId(name))
+        }
+        insertPostTags(links)
     }
 }
