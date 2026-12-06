@@ -47,6 +47,21 @@ class DaymarkMigrationTest {
             assertEquals("Body", db.queryText("SELECT body FROM saved_posts WHERE id = 1"))
         }
     }
+
+    @Test
+    fun migrate2To3_dataMovesToRenamedColumn() = runBlocking {
+        helper.createDatabase(2).use { db ->
+            db.execSQL(
+                "INSERT INTO saved_posts (id, title, body, user_id, saved_at, views) " +
+                    "VALUES (2, 'Title', 'Body', 77, 2000, 305)",
+            )
+        }
+
+        helper.runMigrationsAndValidate(3).use { db ->
+            assertEquals(77L, db.queryLong("SELECT author_id FROM saved_posts WHERE id = 2"))
+            assertEquals(305L, db.queryLong("SELECT views FROM saved_posts WHERE id = 2"))
+        }
+    }
 }
 
 internal fun SQLiteConnection.queryLong(sql: String): Long =

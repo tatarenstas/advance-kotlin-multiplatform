@@ -15,7 +15,7 @@ internal data class SavedPostEntity(
     @PrimaryKey val id: Int,
     val title: String,
     val body: String,
-    @ColumnInfo(name = "user_id") val userId: Int,
+    @ColumnInfo(name = "author_id") val authorId: Int,
     @ColumnInfo(name = "saved_at") val savedAt: Long,
     @ColumnInfo(defaultValue = "0") val views: Int = 0,
 )
