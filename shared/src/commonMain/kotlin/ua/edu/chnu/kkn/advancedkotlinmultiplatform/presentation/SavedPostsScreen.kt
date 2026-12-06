@@ -35,6 +35,7 @@ import ua.edu.chnu.kkn.advancedkotlinmultiplatform.resources.post_author
 import ua.edu.chnu.kkn.advancedkotlinmultiplatform.resources.saved_empty
 import ua.edu.chnu.kkn.advancedkotlinmultiplatform.resources.saved_subtitle
 import ua.edu.chnu.kkn.advancedkotlinmultiplatform.resources.saved_title
+import ua.edu.chnu.kkn.advancedkotlinmultiplatform.resources.views
 
 @Composable
 internal fun SavedPostsScreen(
@@ -109,7 +110,8 @@ private fun SavedPostItem(post: SavedPost, onRemove: () -> Unit) {
                 Spacer(Modifier.height(10.dp))
                 Text(
                     stringResource(Res.string.likes, post.likes) + " · " +
-                        stringResource(Res.string.dislikes, post.dislikes),
+                        stringResource(Res.string.dislikes, post.dislikes) + " · " +
+                        stringResource(Res.string.views, post.views),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

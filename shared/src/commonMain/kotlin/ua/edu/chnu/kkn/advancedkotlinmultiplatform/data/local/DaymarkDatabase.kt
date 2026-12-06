@@ -1,5 +1,6 @@
 package ua.edu.chnu.kkn.advancedkotlinmultiplatform.data.local
 
+import androidx.room3.AutoMigration
 import androidx.room3.ConstructedBy
 import androidx.room3.Database
 import androidx.room3.RoomDatabase
@@ -15,8 +16,12 @@ internal const val DATABASE_FILE_NAME = "daymark.db"
 
 @Database(
     entities = [SavedPostEntity::class, PostReactionsEntity::class, PostTagEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = true,
+    autoMigrations = [
+        // 1 -> 2: new NOT NULL column `saved_posts.views` with DEFAULT 0.
+        AutoMigration(from = 1, to = 2),
+    ],
 )
 @ConstructedBy(DaymarkDatabaseConstructor::class)
 internal abstract class DaymarkDatabase : RoomDatabase() {

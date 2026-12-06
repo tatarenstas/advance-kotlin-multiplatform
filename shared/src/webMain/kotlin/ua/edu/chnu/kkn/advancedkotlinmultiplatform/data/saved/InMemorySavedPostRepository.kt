@@ -31,6 +31,7 @@ internal class InMemorySavedPostRepository : SavedPostRepository {
             userId = post.userId,
             likes = post.reactions.likes,
             dislikes = post.reactions.dislikes,
+            views = post.views,
             tags = post.tags.distinct().sorted(),
             savedAt = Clock.System.now().toEpochMilliseconds(),
         )

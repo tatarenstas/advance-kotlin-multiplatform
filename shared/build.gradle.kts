@@ -123,6 +123,9 @@ kotlin {
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
         }
+        jvmTest.dependencies {
+            implementation(libs.room3.testing)
+        }
         jvmMain.dependencies {
             implementation(libs.ktor.client.cio)
             implementation(libs.kotlinx.coroutinesSwing)

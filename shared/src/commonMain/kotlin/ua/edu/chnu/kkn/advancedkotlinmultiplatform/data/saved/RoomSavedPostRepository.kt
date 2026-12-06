@@ -32,6 +32,7 @@ internal class RoomSavedPostRepository(
                 body = post.body,
                 userId = post.userId,
                 savedAt = Clock.System.now().toEpochMilliseconds(),
+                views = post.views,
             ),
             reactions = PostReactionsEntity(
                 postId = post.id,
@@ -54,6 +55,7 @@ private fun SavedPostDetails.toDomain() = SavedPost(
     userId = post.userId,
     likes = reactions?.likes ?: 0,
     dislikes = reactions?.dislikes ?: 0,
+    views = post.views,
     tags = tags.map { it.name }.sorted(),
     savedAt = post.savedAt,
 )
