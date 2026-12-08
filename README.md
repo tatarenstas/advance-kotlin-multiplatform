@@ -63,6 +63,33 @@ When the column was first renamed without a spec, KSP stopped with *"AutoMigrati
 
 The Saved tab now also shows the view count.
 
+## Lab 11: unit and instrumented tests
+
+**Mapper unit tests.** The conversions between the network `Post`, the Room rows and the domain `SavedPost` now live in `data/saved/SavedPostMappers.kt` (`toSavedPostEntity`, `toReactionsEntity`, `toTagNames`, `toDomain`, `toSavedPost`). They are covered by `commonTest/.../mappers/SavedPostMappersTest.kt`. `PostsPagingSourceTest` checks how an API page is turned into a Paging `LoadResult`: offsets, the last page, and errors.
+
+**ViewModel unit tests** (`commonTest/.../viewmodel`) use fake repositories (`commonTest/.../fakes`) and `kotlinx-coroutines-test` with `Dispatchers.setMain`:
+
+| ViewModel | What is checked |
+| --- | --- |
+| `PostsViewModel` | First page and scrolling to the end (`paging-testing` `asSnapshot`), saved ids from the database, the bookmark toggle saving and removing |
+| `SavedPostsViewModel` | `Loading`, then database rows, live updates, removing a post |
+| `AuthViewModel` | Field validation, errors clearing while typing, trimmed username, success and failure events, loading flag |
+| `OnboardingViewModel` | The completed flag is saved, the event is sent, a second tap is ignored |
+| `StartViewModel` | Onboarding, sign-in or home route, refresh |
+| `AppViewModel` | Fetch on start, update/delete of the first post, error snackbar events |
+
+**Instrumented database tests** (`shared/src/androidDeviceTest/.../database`) run on an Android device or emulator:
+
+- `SavedPostDaoInstrumentedTest` uses an in-memory Room database. It covers the 1:1 and 1:N relations, shared tag rows, no duplicate rows on a repeated save, cascade delete, the reactions and tag DAOs, ordering, and the repository toggle.
+- `DatabaseFileInstrumentedTest` uses a real database file opened with the app's `getRoomDatabase`. Data survives closing and reopening the file, and a file created with the version 1 schema is migrated to the current version and read.
+
+Run them with:
+
+```bash
+./gradlew :shared:jvmTest                      # unit tests + JVM Room/migration tests
+./gradlew :shared:connectedAndroidDeviceTest   # instrumented tests, needs a running emulator/device
+```
+
 Daymark is a task-list concept built in the existing Kotlin Multiplatform project. This lab adds a four-page swipeable introduction with a custom Compose theme, English and Ukrainian text, and persistent user preferences. The task list shown after onboarding is a UI preview; the REST-backed task workflow is for later labs. The earlier posts API exercise remains available through **Open previous API demo**.
 
 The introduction can be swiped or advanced with the button. **Skip** and **Get started** save completion through `multiplatform-settings`, so it appears only on first launch. **View introduction again** reopens it. The appearance switch also persists. Language follows the device or browser locale; English is the fallback and Ukrainian is supplied in `composeResources/values-uk`.

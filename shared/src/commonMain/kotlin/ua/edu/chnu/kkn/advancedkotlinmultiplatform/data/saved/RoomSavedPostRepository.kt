@@ -5,15 +5,14 @@ import kotlin.time.ExperimentalTime
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import ua.edu.chnu.kkn.advancedkotlinmultiplatform.data.local.dao.SavedPostDao
-import ua.edu.chnu.kkn.advancedkotlinmultiplatform.data.local.entity.PostReactionsEntity
-import ua.edu.chnu.kkn.advancedkotlinmultiplatform.data.local.entity.SavedPostEntity
-import ua.edu.chnu.kkn.advancedkotlinmultiplatform.data.local.relation.SavedPostDetails
 import ua.edu.chnu.kkn.advancedkotlinmultiplatform.data.posts.model.responses.Post
 import ua.edu.chnu.kkn.advancedkotlinmultiplatform.domain.saved.SavedPost
 import ua.edu.chnu.kkn.advancedkotlinmultiplatform.domain.saved.SavedPostRepository
 
+@OptIn(ExperimentalTime::class)
 internal class RoomSavedPostRepository(
     private val savedPostDao: SavedPostDao,
+    private val now: () -> Long = { Clock.System.now().toEpochMilliseconds() },
 ) : SavedPostRepository {
 
     override fun observeSavedPostIds(): Flow<Set<Int>> =
@@ -22,23 +21,11 @@ internal class RoomSavedPostRepository(
     override fun observeSavedPosts(): Flow<List<SavedPost>> =
         savedPostDao.observeSavedPostDetails().map { rows -> rows.map { it.toDomain() } }
 
-    @OptIn(ExperimentalTime::class)
     override suspend fun save(post: Post) {
         savedPostDao.savePost(
-            post = SavedPostEntity(
-                id = post.id,
-                title = post.title,
-                body = post.body,
-                authorId = post.userId,
-                savedAt = Clock.System.now().toEpochMilliseconds(),
-                views = post.views,
-            ),
-            reactions = PostReactionsEntity(
-                postId = post.id,
-                likes = post.reactions.likes,
-                dislikes = post.reactions.dislikes,
-            ),
-            tagNames = post.tags,
+            post = post.toSavedPostEntity(savedAt = now()),
+            reactions = post.toReactionsEntity(),
+            tagNames = post.toTagNames(),
         )
     }
 
@@ -46,15 +33,3 @@ internal class RoomSavedPostRepository(
         savedPostDao.deleteById(postId)
     }
 }
-
-private fun SavedPostDetails.toDomain() = SavedPost(
-    id = post.id,
-    title = post.title,
-    body = post.body,
-    userId = post.authorId,
-    likes = reactions?.likes ?: 0,
-    dislikes = reactions?.dislikes ?: 0,
-    views = post.views,
-    tags = tags.map { it.tag.name }.sorted(),
-    savedAt = post.savedAt,
-)

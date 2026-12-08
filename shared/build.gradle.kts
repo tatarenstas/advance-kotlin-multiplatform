@@ -70,6 +70,11 @@ kotlin {
        withHostTest {
            isIncludeAndroidResources = true
        }
+       // Instrumented tests (src/androidDeviceTest) run on a device or emulator:
+       // ./gradlew :shared:connectedAndroidDeviceTest
+       withDeviceTest {
+           instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+       }
     }
     
     sourceSets {
@@ -115,6 +120,14 @@ kotlin {
             implementation(libs.kotlin.test)
             implementation(libs.koin.test)
             implementation(libs.multiplatform.settings.test)
+            implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.androidx.paging.testing)
+        }
+        getByName("androidDeviceTest").dependencies {
+            implementation(libs.androidx.test.runner)
+            implementation(libs.androidx.testExt.junit)
+            implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
         }
         jsMain.dependencies {
             implementation(libs.wrappers.browser)

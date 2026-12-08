@@ -24,17 +24,7 @@ internal class InMemorySavedPostRepository : SavedPostRepository {
 
     @OptIn(ExperimentalTime::class)
     override suspend fun save(post: Post) {
-        val saved = SavedPost(
-            id = post.id,
-            title = post.title,
-            body = post.body,
-            userId = post.userId,
-            likes = post.reactions.likes,
-            dislikes = post.reactions.dislikes,
-            views = post.views,
-            tags = post.tags.distinct().sorted(),
-            savedAt = Clock.System.now().toEpochMilliseconds(),
-        )
+        val saved = post.toSavedPost(savedAt = Clock.System.now().toEpochMilliseconds())
         posts.update { it + (post.id to saved) }
     }
 
